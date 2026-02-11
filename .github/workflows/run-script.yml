@@ -1,0 +1,23 @@
+name: Run Script and Notify on Failure
+
+on: [push]
+
+jobs:
+  run-script-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Run the script
+        run: /home/dev0root/Projects/test/script.sh
+
+  notify-failure-job:
+    runs-on: ubuntu-latest
+    needs: run-script-job
+    if: failure() # Only run this job if the preceding job failed
+    steps:
+      - name: Send Discord notification on failure
+        uses: lacherogwu/failed-jobs-discord-notification-action@v1
+        with:
+          discord_webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          needs_json: ${{ toJSON(needs) }}
